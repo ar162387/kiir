@@ -7,6 +7,10 @@ import { saveProgram, deleteProgram } from '@/lib/cms/program-actions';
 import { slugifyProgram, type ManagedProgram, type MediaImage } from '@/lib/cms/program-types';
 import ImagePicker from './ImagePicker';
 import AutoGrowTextarea from './AutoGrowTextarea';
+import dynamic from 'next/dynamic';
+import { programIntroDocument } from '@/lib/cms/program-intro';
+
+const RichTextEditor = dynamic(() => import('./RichTextEditor'), {ssr:false});
 
 function Submit({busy,label}:{busy?:boolean;label:string}) {
   return <SubmitButton className="cms-button" disabled={busy} pendingLabel="Saving…">{busy?'Wait for image upload…':label}</SubmitButton>;
@@ -19,27 +23,32 @@ export default function ProgramEditor({program,images,canDelete}:{program?:Manag
   const [busy,setBusy]=useState(false);
   const [image,setImage]=useState({id:program?.image_asset_id??null,url:program?.image_url??null});
   const [values,setValues]=useState({name:program?.name??'',slug:program?.slug??'',name_ur:program?.name_ur??'',
-    description:program?.description??'',description_ur:program?.description_ur??'',long_description:program?.long_description??'',
-    long_description_ur:program?.long_description_ur??'',sort_order:String(program?.sort_order??0),is_active:program?.is_active??true});
+    description:program?.description??'',description_ur:program?.description_ur??'',sort_order:String(program?.sort_order??0),is_active:program?.is_active??true});
+  const [introduction,setIntroduction]=useState(()=>programIntroDocument(program?.introduction,program?.long_description));
+  const [introductionUr,setIntroductionUr]=useState(()=>programIntroDocument(program?.introduction_ur,program?.long_description_ur));
   const [slugEdited,setSlugEdited]=useState(Boolean(program));
   const change=(key:keyof typeof values,value:string|boolean)=>setValues(v=>({...v,[key]:value}));
   return <>
     <form action={action} className="cms-program-editor">
       <input type="hidden" name="id" value={program?.id??''}/><input type="hidden" name="version" value={program?.version??''}/>
       <input type="hidden" name="image_asset_id" value={image.id??''}/><input type="hidden" name="remove_image" value={String(!image.url)}/>
+      <input type="hidden" name="introduction" value={JSON.stringify(introduction)}/>
+      <input type="hidden" name="introduction_ur" value={JSON.stringify(introductionUr)}/>
       <section className="cms-panel">
         <div className="cms-language-tabs" role="group" aria-label="Content language"><button type="button" aria-pressed={tab==='en'} onClick={()=>setTab('en')}>English</button><button type="button" aria-pressed={tab==='ur'} onClick={()=>setTab('ur')}>اردو <span>Optional</span></button></div>
         <div className="cms-form" hidden={tab!=='en'}>
           <label>Program name<AutoGrowTextarea singleLine name="name" required={tab==='en'} maxLength={160} value={values.name} onChange={e=>{change('name',e.target.value);if(!slugEdited)change('slug',slugifyProgram(e.target.value));}}/></label>
           <label>Short description<AutoGrowTextarea name="description" required={tab==='en'} maxLength={600} rows={3} value={values.description} onChange={e=>change('description',e.target.value)}/></label>
-          <label>Program introduction <span className="cms-optional">Optional</span><AutoGrowTextarea name="long_description" maxLength={6000} rows={7} value={values.long_description} onChange={e=>change('long_description',e.target.value)}/></label>
-          <p className="cms-help">The introduction appears at the top of the program page. If left empty, the short description is used.</p>
+          <p>Program introduction <span className="cms-optional">Optional</span></p>
+          {tab==='en'&&<RichTextEditor label="Program introduction" value={introduction} onChange={setIntroduction}/>}
+          <p className="cms-help">The introduction appears below the program hero. If left empty, the short description is used.</p>
         </div>
         <div className="cms-form" hidden={tab!=='ur'}>
           <p className="cms-help">Add Urdu where available. Empty fields display the English version.</p>
           <label>Urdu name<AutoGrowTextarea singleLine name="name_ur" lang="ur" dir="rtl" maxLength={160} value={values.name_ur} onChange={e=>change('name_ur',e.target.value)}/></label>
           <label>Urdu short description<AutoGrowTextarea name="description_ur" lang="ur" dir="rtl" maxLength={600} rows={3} value={values.description_ur} onChange={e=>change('description_ur',e.target.value)}/></label>
-          <label>Urdu program introduction<AutoGrowTextarea name="long_description_ur" lang="ur" dir="rtl" maxLength={6000} rows={7} value={values.long_description_ur} onChange={e=>change('long_description_ur',e.target.value)}/></label>
+          <p>Urdu program introduction</p>
+          {tab==='ur'&&<RichTextEditor language="ur" label="Urdu program introduction" value={introductionUr} onChange={setIntroductionUr}/>}
         </div>
         <div className="cms-form cms-program-url"><label>Program URL<input name="slug" required maxLength={100} pattern="[a-z0-9]+(-[a-z0-9]+)*" value={values.slug} onChange={e=>{setSlugEdited(true);change('slug',e.target.value);}}/></label><p className="cms-help">/programs/{values.slug||'your-program'}{program?' · Previous URLs redirect automatically after a change.':''}</p></div>
       </section>

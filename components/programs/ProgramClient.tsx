@@ -3,6 +3,7 @@ import FieldText from "@/components/FieldText";
 
 import Link from "@/components/LocalizedLink";
 import { useLanguage } from "@/components/LanguageProvider";
+import ScrollArchive,{archiveEndpoint} from "@/components/ScrollArchive";
 import ContentMoodboard from "@/components/ContentMoodboard";
 import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { TYPE_LABEL } from "@/lib/types";
@@ -20,19 +21,20 @@ export default function ProgramClient({
   pageCount,
   typeFilter,
   stats,
+  introduction,
 }: {
-  program: Program;
+  program: Pick<Program,"slug"|"name"|"name_ur"|"image_url">;
   items: ContentItem[];
   total: number;
   page: number;
   pageCount: number;
   typeFilter: TypeFilter;
+  introduction: {html:string;language:"en"|"ur"};
   stats: { total: number; event: number; publication: number };
 }) {
   const { t, isUr } = useLanguage();
 
   const nameUr=isUr&&Boolean(program.name_ur?.trim());
-  const introUr=isUr&&Boolean(program.long_description_ur?.trim());
 
   const filterHref = (f: TypeFilter) => (f === "all" ? `/programs/${program.slug}` : `/programs/${program.slug}?type=${f}`);
 
@@ -65,15 +67,7 @@ export default function ProgramClient({
             >
               <FieldText en={program.name} ur={program.name_ur} serif/>
             </h1>
-            <p lang={introUr?"ur":"en"} dir={introUr?"rtl":"ltr"}
-              className={
-                introUr
-                  ? "m-0 flex-[1_1_320px] font-urdu text-sm leading-[2.3] text-[#B9C7D6]"
-                  : "m-0 max-w-[56ch] flex-[1_1_320px] text-[15px] leading-relaxed text-[#B9C7D6]"
-              }
-            >
-              <FieldText en={program.long_description} ur={program.long_description_ur}/>
-            </p>
+
           </div>
           <div className="mt-7.5 flex flex-wrap gap-7 border-t border-white/15 pt-4.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[#8FA3B8]">
             <span>{stats.total} {t.tagged}</span>
@@ -84,6 +78,7 @@ export default function ProgramClient({
       </section>
 
       <div className="mx-auto max-w-[1520px] px-4 py-7.5 pb-16 sm:px-6">
+        {introduction.html&&<div className="editor-prose mb-9 max-w-[72ch]" lang={introduction.language} dir={introduction.language==="ur"?"rtl":"ltr"} dangerouslySetInnerHTML={{__html:introduction.html}}/>}
         <div role="group" aria-label="Filter by type" className="flex flex-wrap items-center gap-2 border-b border-line pb-5.5">
           <span className="mr-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{t.filter}</span>
           {FILTERS.map((f) => (
@@ -103,16 +98,14 @@ export default function ProgramClient({
           </span>
         </div>
 
-        {items.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted">—</p>
-        ) : (
-          <ContentMoodboard items={items}/>
-        )}
-
-        {pageCount > 1 && (
+        <ScrollArchive key={pageHref(program.slug,typeFilter,page)} initial={items} page={page} more={page<pageCount} ur={isUr}
+          endpoint={archiveEndpoint('program',pageHref(program.slug,typeFilter,page),{slug:program.slug})}
+          render={entries=>entries.length?<ContentMoodboard items={entries}/>:<p className="py-16 text-center text-sm text-muted">—</p>}
+          fallback={pageCount > 1 && (
           <nav aria-label="Pagination" className="mt-11 flex flex-wrap items-center justify-center gap-2">
             <Link
               aria-disabled={page <= 1}
+              prefetch={false}
               href={pageHref(program.slug, typeFilter, page - 1)}
               className={`grid h-10 w-10 place-items-center border font-mono text-xs ${
                 page <= 1 ? "pointer-events-none border-line text-muted/50" : "border-line text-slate hover:border-navy"
@@ -123,6 +116,7 @@ export default function ProgramClient({
             {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
               <Link
                 key={n}
+                prefetch={false}
                 href={pageHref(program.slug, typeFilter, n)}
                 aria-current={page === n ? "page" : undefined}
                 className={`grid h-10 w-10 place-items-center border font-mono text-xs ${
@@ -134,6 +128,7 @@ export default function ProgramClient({
             ))}
             <Link
               aria-disabled={page >= pageCount}
+              prefetch={false}
               href={pageHref(program.slug, typeFilter, page + 1)}
               className={`grid h-10 w-10 place-items-center border font-mono text-xs transition-colors duration-150 ${
                 page >= pageCount ? "pointer-events-none border-line text-muted/50" : "border-navy text-navy hover:bg-navy hover:text-canvas"
@@ -142,7 +137,8 @@ export default function ProgramClient({
               <ArrowRight />
             </Link>
           </nav>
-        )}
+        )}/>
+
       </div>
     </div>
   );

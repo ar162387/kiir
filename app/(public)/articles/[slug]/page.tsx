@@ -1,6 +1,7 @@
+import {contentHref} from '@/lib/content-link';
 import {getLocale} from '@/lib/locale';
 import {localePath} from '@/lib/locale-path';
-import {articleMetadata,structuredArticle} from '@/lib/seo';
+import {absoluteUrl,articleMetadata,structuredArticle} from '@/lib/seo';
 import JsonLd from '@/components/JsonLd';
 import type { Metadata } from "next";
 import { notFound,permanentRedirect,redirect } from "next/navigation";
@@ -15,10 +16,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const item = await getItemBySlug(slug);
   if (!item) {const alias=await getContentAlias(slug);if(alias)permanentRedirect(localePath(`/articles/${alias}`,lang));notFound();}
 
-  if(item.download_url)redirect((lang==='ur'?item.download_ur_url:undefined)||item.download_url);
+  const destination=contentHref(item,lang);
+  if(destination!==`/articles/${item.slug}`)redirect(destination);
 
   const [allPrograms, related,contact,org] = await Promise.all([getPrograms(), getRelatedItems(item, 3),getContactSettings(),getOrgSettings()]);
   const categories = allPrograms.filter((p) => item.categories.includes(p.slug));
 
-  return <><JsonLd value={structuredArticle(item,lang,{name:org.name,logo:org.logo_url})}/><ArticleClient contact={contact} item={item} categories={categories} related={related} /></>;
+  return <><JsonLd value={structuredArticle(item,lang,{name:org.name,logo:org.logo_url})}/><ArticleClient canonicalUrl={absoluteUrl(localePath(`/articles/${item.slug}`,lang))} contact={contact} item={item} categories={categories} related={related} /></>;
 }

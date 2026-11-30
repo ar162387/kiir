@@ -16,19 +16,21 @@ export default function ArticleClient({
   categories,
   related,
   contact={address:'',phone:'',email:''},
+  canonicalUrl,
 }: {
   item: ContentItem;
   categories: Program[];
   related: ContentItem[];
   contact?: ContactSettings;
+  canonicalUrl?: string;
 }) {
   const { t, lang, isUr: shellUr, setLang, pick } = useLanguage();
 
-  const isUr=shellUr&&Boolean(item.title_ur&&(item.body_ur||item.document_ur_url));
+  const isUr=shellUr&&Boolean(item.title_ur&&(item.body_ur||item.document_ur_url||item.story_image_ur_url));
   const body = (isUr?item.body_ur:item.body) || "";
-  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
 
   const onShare = async () => {
+    const shareUrl = window.location.href;
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share({ title: (isUr?item.title_ur:item.title)??item.title, url: shareUrl });
@@ -42,7 +44,7 @@ export default function ArticleClient({
     }
   };
 
-  const mailHref = `mailto:?subject=${encodeURIComponent((isUr?item.title_ur:item.title)??item.title)}&body=${encodeURIComponent(shareUrl)}`;
+  const mailHref = `mailto:?subject=${encodeURIComponent((isUr?item.title_ur:item.title)??item.title)}&body=${encodeURIComponent(canonicalUrl??"")}`;
 
   return (
     <div className="animate-[kiirFade_220ms_ease_both]">
@@ -58,7 +60,7 @@ export default function ArticleClient({
 
       <article className="mx-auto max-w-[1520px] px-4 pb-16 pt-5 sm:px-6">
         <Thumb
-          src={item.thumbnail_url}
+          src={(isUr?item.story_cover_ur_url:undefined)||item.thumbnail_url}
           alt={item.cover_alt??''}
           fit="contain"
           heightClass="h-[clamp(220px,34vw,460px)]"

@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireStaff } from './session';
+import { programIntroText, validateProgramIntro } from './program-intro';
+import type { EditorNode } from './content-types';
 import { validateProgram } from './program-types';
 import { createStaffClient } from '@/lib/supabase/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -13,9 +15,19 @@ const uuid=(value:string)=>/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]
 
 export async function saveProgram(_previous:ActionState,form:FormData):Promise<ActionState> {
   await requireStaff('program.edit');
+  let introduction: EditorNode;
+  let introduction_ur: EditorNode;
+  try {
+    introduction=JSON.parse(text(form,'introduction'));
+    introduction_ur=JSON.parse(text(form,'introduction_ur'));
+    validateProgramIntro(introduction);
+    validateProgramIntro(introduction_ur);
+  } catch {
+    return {error:'Check each program introduction. Use supported formatting and up to 6,000 characters.'};
+  }
   const payload={id:text(form,'id')||undefined,name:text(form,'name'),slug:text(form,'slug'),name_ur:text(form,'name_ur'),
-    description:text(form,'description'),description_ur:text(form,'description_ur'),long_description:text(form,'long_description'),
-    long_description_ur:text(form,'long_description_ur'),image_asset_id:text(form,'image_asset_id')||null,
+    description:text(form,'description'),description_ur:text(form,'description_ur'),long_description:programIntroText(introduction).slice(0,6000), introduction,
+    long_description_ur:programIntroText(introduction_ur).slice(0,6000), introduction_ur,image_asset_id:text(form,'image_asset_id')||null,
     remove_image:form.get('remove_image')==='true',sort_order:Number(form.get('sort_order')),is_active:form.get('is_active')==='on'};
   const validation=validateProgram(payload);
   if(validation) return {error:validation};

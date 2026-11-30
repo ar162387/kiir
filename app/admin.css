@@ -254,3 +254,56 @@
 .cms-card-grid h2 { font-size:1.25rem; margin-block:.45rem; }
 .cms-card-grid img { width:100%; height:auto; max-height:12rem; object-fit:contain; margin-bottom:.65rem; }
 .cms-card-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; font-size:.8rem; }
+
+.cms-inline-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: .85rem;
+}
+
+.cms-internship-period {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .68fr);
+  gap: .75rem;
+  min-width: 0;
+  margin: 0;
+  padding: .75rem;
+  border: 1px solid var(--cms-line, #d4e1e6);
+  border-radius: .35rem;
+}
+.cms-internship-period legend { padding-inline: .25rem; }
+.cms-internship-period :is(input, select) { min-width: 0; }
+.cms-card-grid .cms-compact-media-card {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem;
+}
+.cms-compact-media-copy { min-width: 0; }
+.cms-card-grid .cms-compact-media-copy h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 1rem;
+  margin: 0 0 .35rem;
+  overflow-wrap: anywhere;
+}
+.cms-media-thumbnail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 4.75rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: .3rem;
+  background: #edf3f5;
+  color: #216078;
+}
+.cms-media-thumbnail img,
+.cms-card-grid .cms-media-thumbnail img { height: 100%; margin: 0; object-fit: contain; }
+.cms-video-auto-preview { display: flex; align-items: center; gap: .75rem; }
+.cms-video-cover-picker .cms-image-preview { max-width: 12rem; }
+.cms-video-cover-picker .cms-image-preview img,
+.cms-video-selection video { max-height: 9rem; object-fit: contain; }

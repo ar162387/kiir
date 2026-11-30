@@ -1,3 +1,5 @@
+import {programIntroDocument,programIntroText} from '@/lib/cms/program-intro';
+import {renderDocument} from '@/lib/cms/content-render';
 import {archivePage,paginatedPath} from '@/lib/seo-content';
 import {pageMetadata} from '@/lib/seo';
 import {getLocale} from '@/lib/locale';
@@ -48,9 +50,17 @@ export default async function ProgramPage({
   ]);
   if(page>result.pageCount)notFound();
 
+  const english=programIntroDocument(program.introduction,program.long_description);
+  const urdu=programIntroDocument(program.introduction_ur,program.long_description_ur);
+  const isUr=(await getLocale())==='ur';
+  const useUr=isUr&&(Boolean(programIntroText(urdu))||(!programIntroText(english)&&Boolean(program.description_ur?.trim())));
+  const selected=useUr?urdu:english;
+  const intro=programIntroText(selected)?selected:programIntroDocument(null,useUr?program.description_ur:program.description);
+
   return (
     <ProgramClient
-      program={program}
+      introduction={{html:programIntroText(intro)?renderDocument(intro):'',language:useUr?'ur':'en'}}
+      program={{slug:program.slug,name:program.name,name_ur:program.name_ur,image_url:program.image_url}}
       items={result.items}
       total={result.total}
       page={result.page}

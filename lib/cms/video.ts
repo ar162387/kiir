@@ -11,8 +11,8 @@ export async function finishVideo(id:string){
  const video=await getCloudinaryAsset(asset.public_id,'video');
  if(video.public_id!==asset.public_id||video.resource_type!=='video'||video.type!=='upload'
   ||video.format!=='mp4'||!Number.isInteger(video.width)||!Number.isInteger(video.height)
-  ||Math.max(video.width,video.height)>1280||Math.min(video.width,video.height)>720
-  ||video.bytes<1||video.bytes>104857600||!video.asset_id||!Number.isSafeInteger(video.version)||!Number.isFinite(video.duration)||video.duration<=0)throw Error('The video has not finished processing.');
+  ||Math.max(video.width,video.height)>1280||Math.min(video.width,video.height)<1
+  ||video.bytes<1||!video.asset_id||!Number.isSafeInteger(video.version)||!Number.isFinite(video.duration)||video.duration<=0)throw Error('The video has not finished processing.');
  const {data,error}=await admin.from('media_assets').update({
   status:'ready',cloudinary_asset_id:video.asset_id,version:video.version,format:'mp4',
   width:video.width,height:video.height,bytes:video.bytes,finalized_at:new Date().toISOString()

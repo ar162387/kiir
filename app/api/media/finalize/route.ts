@@ -24,7 +24,7 @@ export async function POST(request:Request) {
     const image=await getCloudinaryImage(asset.public_id);
     if(image.public_id!==asset.public_id||image.resource_type!=='image'||image.type!=='upload'
       ||!['jpg','jpeg','png','webp'].includes(image.format)||image.width>2400||image.height>2400
-      ||image.width<1||image.height<1||image.bytes>10*1024*1024||!image.asset_id||!Number.isSafeInteger(image.version)) {
+      ||image.width<1||image.height<1||image.bytes<1||!image.asset_id||!Number.isSafeInteger(image.version)) {
       return json({error:'This file could not be accepted as an optimized image.'},400);
     }
     const values={cloudinary_asset_id:image.asset_id,version:image.version,format:image.format,width:image.width,height:image.height,

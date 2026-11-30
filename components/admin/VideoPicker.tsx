@@ -53,7 +53,7 @@ export default function VideoPicker({onReady,onBusy}:{onReady:(item:WorkspaceAss
  }
  return <div className="cms-field-stack">
   <label>Upload video<input type="file" accept="video/mp4,video/quicktime,.mp4,.mov" disabled={busy} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void upload(file);}}/></label>
-  <p className="cms-help">MP4 or MOV, up to 100 MB.</p>
+  <p className="cms-help">MP4 or MOV. Cloudinary’s current plan allows direct video uploads up to 100 MB.</p>
   {message&&<p role="status">{message}</p>}
   {error&&<p role="alert">{error}</p>}
   {pendingId&&!busy&&<button type="button" className="cms-secondary-button" onClick={()=>{setError('');setBusy(true);onBusy(true);void check(pendingId);}}>Check processing</button>}

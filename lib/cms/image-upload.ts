@@ -25,3 +25,22 @@ export async function uploadImage(file:File,alt:string,progress:(message:string)
  });
  return {id:config.id as string,filename:file.name.slice(0,255),alt};
 }
+
+export async function optimizeImage(file:File) {
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Choose a JPG, PNG, or WebP image.');
+  const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+  try {
+    const scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext('2d');
+    if(!context) throw new Error('Your browser could not prepare this image.');
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    for(const quality of [0.86,0.78,0.68]){
+      const type=file.type==='image/png'&&quality<0.86?'image/webp':file.type;
+      const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,type,quality));
+      if(blob&&blob.size<=10_000_000)return blob;
+    }
+    throw new Error('The optimized image exceeds Cloudinary’s 10 MB allowance.');
+  } finally {bitmap.close();}
+}

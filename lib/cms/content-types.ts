@@ -5,9 +5,11 @@ export type ContentDraft={
  title:string;slug:string;excerpt:string;title_ur:string;excerpt_ur:string;body:EditorNode;body_ur:EditorNode;ur_ready:boolean;
  presentation?:"written"|"pdf";pdf_cover_id?:string|null;cover_alt?:string;cover_width?:number;cover_height?:number;
  program_ids:string[];is_activity:boolean;is_event:boolean;publication_kind:PublicationCategory|null;
+ event_start_date_only?:boolean;event_end_date_only?:boolean;
  event_start:string|null;event_end:string|null;event_zone:string;event_status:string;event_venue:string;event_url:string;registration_url:string;
  authors:string;abstract:string;keywords:string;references:string;issue:string;epigraph:string;
  is_featured:boolean;feature_order:number;cover_id:string|null;gallery:{id:string;caption:string;caption_ur:string;alt:string}[];
+ resolved_cover_id?:string|null;custom_cover_id?:string|null;story_image_id?:string|null;story_image_ur_id?:string|null;pdf_cover_ur_id?:string|null;
  document_id:string|null;document_ur_id:string|null;seo_title:string;seo_description:string;
  asset_ids?:string[];asset_urls?:Record<string,string>;body_text?:string;body_text_ur?:string;
 };
@@ -73,18 +75,20 @@ export function validateContent(d:ContentDraft,publish:boolean):string|null {
  if(d.event_start&&Number.isNaN(Date.parse(d.event_start))||d.event_end&&Number.isNaN(Date.parse(d.event_end)))return 'Enter valid event dates.';
  if(d.event_end&&!d.event_start)return 'Add a start date before adding an end date.';
  if(d.event_end&&d.event_start&&Date.parse(d.event_end)<Date.parse(d.event_start))return 'The event must end after it starts.';
- const assets=[d.cover_id,d.pdf_cover_id,d.document_id,d.document_ur_id,...d.gallery.map(i=>i.id),...documentAssets(d.body),...documentAssets(d.body_ur)].filter(Boolean) as string[];
+ const story=d.publication_kind==='short-stories';
+ if(story&&(d.document_id&&d.story_image_id||d.document_ur_id&&d.story_image_ur_id))return 'Choose one attachment per language.';
+ const assets=[d.cover_id,d.pdf_cover_id,d.pdf_cover_ur_id,d.story_image_id,d.story_image_ur_id,d.document_id,d.document_ur_id,...d.gallery.map(i=>i.id),...documentAssets(d.body),...documentAssets(d.body_ur)].filter(Boolean) as string[];
  if(assets.some(id=>!validUUID(id))||d.program_ids.some(id=>!validUUID(id)))return 'Select valid programs and uploaded files.';
  if(publish){
   if(pdfOnly(d)&&!d.document_id)return 'Upload a PDF before publishing.';
   if(!pdfOnly(d)&&!d.is_event){
-   if(d.publication_kind!=='opinion-articles'&&!d.excerpt.trim())return 'Add a summary before publishing.';
-   if(!documentText(d.body).trim()&&(!d.document_id||d.publication_kind==='research-papers'))return 'Write the article before publishing.';
+   if(d.publication_kind!=='opinion-articles'&&!story&&!d.excerpt.trim())return 'Add a summary before publishing.';
+   if(!documentText(d.body).trim()&&(!(d.document_id||story&&d.story_image_id)||d.publication_kind==='research-papers'))return story?'Write the story or attach a PDF or JPEG before publishing.':'Write the article before publishing.';
    if(d.publication_kind&&d.publication_kind!=='newsletters'&&!d.authors.trim())return 'Add the author or byline before publishing.';
    if(d.publication_kind==='research-papers'&&!d.abstract.trim())return 'Add the research abstract before publishing.';
    if(d.publication_kind==='newsletters'&&!d.issue.trim())return 'Add the newsletter issue before publishing.';
   }
-  if(d.ur_ready&&(!d.title_ur.trim()||(!d.is_event&&(pdfOnly(d)?!d.document_ur_id:!documentText(d.body_ur).trim()&&!d.document_ur_id))))return 'Complete the Urdu fields, or turn off “Publish Urdu translation”.';
+  if(d.ur_ready&&(!d.title_ur.trim()||(!d.is_event&&(pdfOnly(d)?!d.document_ur_id:!documentText(d.body_ur).trim()&&!d.document_ur_id&&!(story&&d.story_image_ur_id)))))return 'Complete the Urdu fields, or turn off “Publish Urdu translation”.';
  }
  return null;
 }

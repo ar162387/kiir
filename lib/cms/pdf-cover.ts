@@ -1,9 +1,9 @@
 import {confirmImage,uploadImage} from './image-upload';
 
-export async function generatePdfCover(bytes:ArrayBuffer,title:string){
+export async function generatePdfCover(source:ArrayBuffer|string,title:string){
  const pdfjs=await import('pdfjs-dist');
  pdfjs.GlobalWorkerOptions.workerSrc=new URL('pdfjs-dist/build/pdf.worker.min.mjs',import.meta.url).toString();
- const task=pdfjs.getDocument({data:bytes,enableXfa:false,stopAtErrors:true});
+ const task=pdfjs.getDocument({...(typeof source==='string'?{url:source}:{data:source}),enableXfa:false,stopAtErrors:true});
  try{
   const pdf=await task.promise;
   const first=await pdf.getPage(1);

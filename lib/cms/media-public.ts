@@ -1,18 +1,29 @@
 import 'server-only';
 
 import {getSupabase} from '@/lib/supabase/server';
-import type {PublishedMedia,WorkspaceAsset} from './media-workspace';
+import {isVideoKind} from './media-workspace';
+import type {PublishedMedia,Season,VideoKind,WorkspaceAsset} from './media-workspace';
 
-export async function getPublishedMedia(kind:'album'|'documentary',page=1){
+export async function getPublishedMedia(kind:'album'|VideoKind|'internship',page=1,season?:Season){
  const client=getSupabase();
  if(!client)return {items:[],more:false};
- const {data,error}=await client.from('media_entries_live').select('*').eq('kind',kind)
-  .order('published_at',{ascending:false}).order('id').range((page-1)*12,page*12);
+ let query=client.from('media_entries_live').select('*').eq('kind',kind);
+ if(season)query=query.eq('details->>season',season).order('details->>start_year',{ascending:false,nullsFirst:false}).order('details->start_month',{ascending:false,nullsFirst:false});
+ const {data,error}=await query.order('published_at',{ascending:false}).order('id').range((page-1)*12,page*12);
+ if(error?.code==='PGRST103')return {items:[],more:false};
  if(error)throw Error('Published media is temporarily unavailable.');
  return {items:data.slice(0,12) as PublishedMedia[],more:data.length>12};
 }
 
-export async function getMediaBySlug(kind:'album'|'documentary',slug:string){
+export function getMediaArchiveItems(items:PublishedMedia[]){
+ return items.map(item=>{
+  if(item.kind==='internship')return {...item,description:'',items:item.items.slice(0,4),details:{season:item.details?.season,start_year:item.details?.start_year,start_month:item.details?.start_month,end_year:item.details?.end_year,end_month:item.details?.end_month}};
+  if(item.kind==='album')return {...item,items:item.items.filter(asset=>asset.type==='image').slice(0,1)};
+  return isVideoKind(item.kind)?{...item,items:item.items.filter(asset=>asset.type==='video').slice(0,1)}:item;
+ });
+}
+
+export async function getMediaBySlug(kind:'album'|VideoKind|'internship',slug:string){
  const client=getSupabase();
  if(!client)return null;
  const {data,error}=await client.from('media_entries_live').select('*').eq('kind',kind).eq('slug',slug).maybeSingle();

@@ -1,5 +1,6 @@
 import type {NextConfig} from 'next';
 const nextConfig:NextConfig={
+ outputFileTracingIncludes:{'/api/pdf-tools/*':['./node_modules/@wasm-zoo/qpdf/{browser-qpdf.js,qpdf-core.js,qpdf-core.wasm}']},
  async redirects(){return [
   {source:'/about-us',destination:'/about',permanent:true},
   {source:'/our-objectives',destination:'/about',permanent:true},

@@ -1,3 +1,5 @@
+import type { EditorNode } from './content-types.ts';
+
 export interface ManagedProgram {
   id: string;
   slug: string;
@@ -7,6 +9,8 @@ export interface ManagedProgram {
   description_ur: string | null;
   long_description: string | null;
   long_description_ur: string | null;
+  introduction?: EditorNode | null;
+  introduction_ur?: EditorNode | null;
   image_asset_id: string | null;
   image_url: string | null;
   sort_order: number;
