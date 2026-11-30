@@ -78,30 +78,20 @@ export default function HomeClient({
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
             {/* Lead */}
-            <div className="relative col-span-full flex min-h-[300px] sm:min-h-[380px] lg:col-span-1 lg:col-start-1 lg:row-span-2">
+            <div className="col-span-full flex min-w-0 flex-col bg-navy lg:col-span-1 lg:col-start-1 lg:row-span-2">
               <Link
                 key={lead.slug}
                 href={contentHref(lead,isUr?"ur":"en")}
-                className="relative flex flex-1 overflow-hidden transition-shadow duration-200"
+                className="block"
               >
-                {lead.thumbnail_url ? (
+                {lead.thumbnail_url && (
                   <span
                     aria-hidden
-                    className="absolute inset-0 animate-[kiirHeroImg_900ms_ease_both] bg-cover bg-center"
+                    className="block h-[clamp(180px,40vw,380px)] max-h-[55svh] animate-[kiirHeroImg_900ms_ease_both] bg-[#0a1624] bg-contain bg-center bg-no-repeat"
                     style={{ backgroundImage: `url("${lead.thumbnail_url}")` }}
                   />
-                ) : (
-                  <span aria-hidden className="absolute inset-0 bg-navy" />
                 )}
-                <span
-                  aria-hidden
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(10,22,36,0.15) 0%, rgba(10,22,36,0.55) 45%, rgba(10,22,36,0.92) 100%)",
-                  }}
-                />
-                <span className="relative block animate-[kiirHeroA_700ms_cubic-bezier(0.22,0.61,0.36,1)_both] self-end px-5 pb-8 pt-5 sm:px-6.5">
+                <span className="block animate-[kiirHeroA_700ms_cubic-bezier(0.22,0.61,0.36,1)_both] px-5 py-5 sm:px-6.5">
                   <span className="mb-3.5 flex flex-wrap gap-2">
                     <span className="bg-cyan px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-navy">
                       {pick(...programLabel(programs, lead.categories[0]))}
@@ -114,7 +104,7 @@ export default function HomeClient({
                     className={
                       isUr
                         ? "block font-urdu text-[22px] leading-[2] text-white sm:text-[30px]"
-                        : "block max-w-[22ch] font-serif text-[26px] leading-[1.1] tracking-[-0.01em] text-white sm:text-[36px]"
+                        : "block font-serif text-[26px] leading-[1.1] tracking-[-0.01em] text-white sm:text-[36px]"
                     }
                   >
                     <FieldText en={lead.title} ur={lead.title_ur} serif/>
@@ -138,7 +128,7 @@ export default function HomeClient({
                 <div
                   role="group"
                   aria-label="Featured story navigation"
-                  className="absolute bottom-4 right-4 z-[3] flex items-center gap-2.5 border border-white/22 bg-[rgba(8,26,36,0.42)] px-2.5 py-2 backdrop-blur-[8px]"
+                  className="mx-5 mt-auto mb-4 flex items-center gap-2.5 self-end border border-white/22 px-2.5 py-2 sm:mx-6.5"
                 >
                   <button
                     type="button"
@@ -211,6 +201,7 @@ export default function HomeClient({
                 <Thumb
                   src={it.thumbnail_url}
                   alt={it.cover_alt??''}
+                  fit="contain"
                   widthClass="w-24 sm:w-50"
                   heightClass="h-16 sm:h-32"
                   fallbackLabel="no thumbnail"

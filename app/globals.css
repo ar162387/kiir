@@ -46,8 +46,8 @@
   to { opacity: 1; transform: none; }
 }
 @keyframes kiirHeroImg {
-  from { opacity: 0; transform: scale(1.05); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /*

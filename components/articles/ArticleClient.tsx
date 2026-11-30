@@ -60,6 +60,7 @@ export default function ArticleClient({
         <Thumb
           src={item.thumbnail_url}
           alt={item.cover_alt??''}
+          fit="contain"
           heightClass="h-[clamp(220px,34vw,460px)]"
           sizes="1200px"
         />

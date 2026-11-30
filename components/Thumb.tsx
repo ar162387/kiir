@@ -11,8 +11,8 @@ import Image from "next/image";
  * mockup pins the thumbnail to a fixed column instead of stretching it.
  *
  * `zoom` applies a subtle scale-up on hover, driven by a `group` class on
- * the ancestor link/card — the frame stays fixed (overflow-hidden) while the
- * image inside grows, the standard editorial hover treatment.
+ * the ancestor link/card. Use `fit="contain"` to show the full image,
+ * including on hover.
  */
 export default function Thumb({
   src,
@@ -22,6 +22,7 @@ export default function Thumb({
   fallbackLabel = "no thumbnail · fallback tile",
   sizes = "(min-width: 1024px) 25vw, 50vw",
   zoom = true,
+  fit = "cover",
 }: {
   src: string | null;
   alt: string;
@@ -30,6 +31,7 @@ export default function Thumb({
   fallbackLabel?: string;
   sizes?: string;
   zoom?: boolean;
+  fit?: "contain" | "cover";
 }) {
   if (!src) {
     return (
@@ -48,7 +50,9 @@ export default function Thumb({
         alt={alt}
         fill
         sizes={sizes}
-        className={`object-cover ${zoom ? "transition-transform duration-300 ease-out group-hover:scale-110" : ""}`}
+        className={fit === "contain"
+          ? "object-contain"
+          : `object-cover ${zoom ? "transition-transform duration-300 ease-out group-hover:scale-110" : ""}`}
       />
     </div>
   );
