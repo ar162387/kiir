@@ -4,7 +4,7 @@ import Link from '@/components/AppLink';
 import Image from 'next/image';
 import EventDateInput from './EventDateInput';
 import {saveContent} from '@/lib/cms/content-actions';
-import {emptyDraft,pdfOnly,publicationLabels,type ContentDraft,type ContentRecord,type PublicationCategory} from '@/lib/cms/content-types';
+import {emptyDraft,pdfOnly,publicationLabels,pakistanDate,type ContentDraft,type ContentRecord,type PublicationCategory} from '@/lib/cms/content-types';
 import {imageDeliveryUrl,type MediaImage} from '@/lib/cms/program-types';
 import dynamic from 'next/dynamic';
 import ProgramSelector from './ProgramSelector';
@@ -18,8 +18,9 @@ import ImageLibrary from './ImageLibrary';
 import DocumentPicker from './DocumentPicker';
 import AutoGrowTextarea from './AutoGrowTextarea';
 
-export default function ContentEditor({record,programs,images=[],canDelete=false}:{record?:ContentRecord;programs?:{id:string;name:string;is_active:boolean}[];images?:MediaImage[];canDelete?:boolean}){
- const [d,setD]=useState<ContentDraft>({...emptyDraft(),...record?.draft});const [state,action,pending]=useActionState(saveContent,{});
+export default function ContentEditor({record,programs,images=[],canDelete=false,liveDate}:{record?:ContentRecord;programs?:{id:string;name:string;is_active:boolean}[];images?:MediaImage[];canDelete?:boolean;liveDate?:string|null}){
+ // Older records predate the date field: start from their live date so republishing keeps their place.
+ const [d,setD]=useState<ContentDraft>({...emptyDraft(),...record?.draft,publication_date:record?.draft.publication_date??liveDate??pakistanDate()});const [state,action,pending]=useActionState(saveContent,{});
  const [eventErrors,setEventErrors]=useState({start:'',end:''});
  const [language,setLanguage]=useState<'en'|'ur'>('en');const [dirty,setDirty]=useState(false);const [uploads,setUploads]=useState<Record<string,boolean>>({});
  const busy=Object.values(uploads).some(Boolean);const update=(changes:Partial<ContentDraft>)=>{setD(p=>({...p,...changes}));setDirty(true);};
@@ -71,7 +72,7 @@ export default function ContentEditor({record,programs,images=[],canDelete=false
    </div>;
  })}
  <label className="cms-checkbox"><input type="checkbox" checked={d.ur_ready} onChange={e=>update({ur_ready:e.target.checked})}/>Publish Urdu translation when complete</label><p className="cms-help">Urdu drafts remain private until this is selected. Otherwise the complete English article appears in the Urdu site shell.</p></section>
- {!d.is_event&&<section className="cms-panel"><h2>Byline and details</h2>{input('authors',pdf||!kind||kind==='newsletters'?'Author / byline (optional)':'Author / byline',false,500)}
+ {!d.is_event&&<section className="cms-panel"><h2>Byline and details</h2><label>{kind?'Publication date':'Publication date (optional)'}<input type="date" value={d.publication_date??''} max={pakistanDate()} onChange={e=>update({publication_date:e.target.value||null})}/></label><p className="cms-help">Shown on the website. Publications are listed newest first by this date. Changes go live when you publish.</p>{input('authors',pdf||!kind||kind==='newsletters'?'Author / byline (optional)':'Author / byline',false,500)}
  {kind==='research-papers'&&!pdf&&<>{input('abstract','Abstract (required to publish)',true,8000)}{input('keywords','Keywords, separated by commas',false,1000)}{input('references','References — one entry per line',true,15000)}</>}
  {kind==='short-stories'&&input('epigraph','Epigraph (optional)',true,2000)}{kind==='newsletters'&&input('issue','Issue / edition (required to publish)',false,200)}
  </section>}

@@ -19,7 +19,7 @@ export function publicContent(d:ContentDraft,slug:string,date:string,categories:
  };
  return {slug,type:d.publication_kind?'publication':d.is_event?'event':d.is_activity?'activity':'article',title:d.title,title_ur:translated?d.title_ur:null,
  short_description:d.excerpt||null,short_description_ur:translated?d.excerpt_ur||null:null,
- body:detail?render():null,body_ur:detail&&translated?render(true):null,item_date:eventStart||date,priority:d.feature_order??0,is_featured:d.is_featured??false,
+ body:detail?render():null,body_ur:detail&&translated?render(true):null,item_date:eventStart||date,undated:Boolean(d.publication_kind)&&!d.publication_date,priority:d.feature_order??0,is_featured:d.is_featured??false,
  thumbnail_url:cover?assets[cover]??null:null,cover_alt:d.cover_alt,cover_width:d.cover_width,cover_height:d.cover_height,
  download_url:download(),download_kind:image?'image':'pdf', story_image_url:image,story_image_ur_url:imageUr,
  story_cover_ur_url:story&&translated?assets[d.custom_cover_id??(d.resolved_cover_id?d.cover_id:null)??d.story_image_ur_id??d.pdf_cover_ur_id??'']:undefined,

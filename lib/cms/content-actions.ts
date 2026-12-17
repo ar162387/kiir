@@ -17,6 +17,7 @@ export async function saveContent(_previous:ActionState,form:FormData):Promise<A
  try{const raw=String(form.get('payload'));if(raw.length>450000)throw Error();draft=JSON.parse(raw);
  generated=!draft.slug;
  if(generated)draft.slug=slugifyProgram(draft.title).slice(0,85).replace(/-+$/,'')||'content';
+ draft.publication_date=draft.is_event?null:(draft.publication_date||null);
  if(draft.is_event)Object.assign(draft,{document_id:null,document_ur_id:null,authors:'',excerpt:'',excerpt_ur:'',abstract:'',keywords:'',references:'',issue:'',epigraph:''});
  if(!draft.is_event)Object.assign(draft,{event_start:null,event_end:null,event_zone:'Asia/Karachi',event_status:'scheduled',event_venue:'',event_url:'',registration_url:''});
  for(const field of ['event_url','registration_url'] as const)draft[field]=normalizeLink(draft[field])??draft[field];

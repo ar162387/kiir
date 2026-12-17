@@ -118,9 +118,9 @@ export default function HomeClient({
                   >
                     <FieldText en={lead.short_description} ur={lead.short_description_ur}/>
                   </span>
-                  <span className="mt-3.5 block font-mono text-[11px] text-[#A9B8C7]">
+                  {!lead.undated && <span className="mt-3.5 block font-mono text-[11px] text-[#A9B8C7]">
                     {formatDate(lead.item_date, isUr ? "ur" : "en")}
-                  </span>
+                  </span>}
                 </span>
               </Link>
 
@@ -223,9 +223,9 @@ export default function HomeClient({
                   <span className={isUr ? "mt-2 block font-urdu text-[14.5px] leading-[2.2] text-slate" : "mt-2 block text-[14px] leading-relaxed text-slate"}>
                     <FieldText en={it.short_description} ur={it.short_description_ur}/>
                   </span>
-                  <span className="mt-2.5 block font-mono text-[10.5px] text-muted">
+                  {!it.undated && <span className="mt-2.5 block font-mono text-[10.5px] text-muted">
                     {formatDate(it.item_date, isUr ? "ur" : "en")}
-                  </span>
+                  </span>}
                 </span>
               </Link>
             ))}
@@ -254,9 +254,9 @@ export default function HomeClient({
                 <span className={isUr ? "mt-1.5 block font-urdu text-[16px] leading-[2.1] text-navy" : "mt-1.5 block font-serif text-[15.5px] leading-[1.27] text-navy"}>
                   <FieldText en={p.title} ur={p.title_ur} serif/>
                 </span>
-                <span className="mt-1.5 block font-mono text-[10px] text-muted">
+                {!p.undated && <span className="mt-1.5 block font-mono text-[10px] text-muted">
                   {formatDate(p.item_date, isUr ? "ur" : "en")}
-                </span>
+                </span>}
               </Link>
             ))}
           </section>

@@ -33,6 +33,8 @@ export interface ContentItem {
   body: string | null;
   body_ur: string | null;
   item_date: string; // ISO date
+  /** A publication nobody has dated yet: listed last, shown without a date. */
+  undated?: boolean;
   priority: number;
   is_featured: boolean;
   thumbnail_url: string | null;

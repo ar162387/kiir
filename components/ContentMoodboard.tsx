@@ -29,7 +29,7 @@ export default function ContentMoodboard({items}:{items:ContentItem[]}){
     {(!download||!thumbnail)&&<>
      <h2 className={isUr?'font-urdu':'font-serif'}>{title}</h2>
      {author&&<p className="text-sm text-slate" dir="auto">{author}</p>}
-     <p className="kiir-moodboard-meta">{(isUr?null:item.publication_kind&&publicationLabels[item.publication_kind])??TYPE_LABEL[item.type][isUr?'ur':'en']} · {formatDate(item.item_date,isUr?'ur':'en')}{download&&` · ${action}`}</p>
+     <p className="kiir-moodboard-meta">{(isUr?null:item.publication_kind&&publicationLabels[item.publication_kind])??TYPE_LABEL[item.type][isUr?'ur':'en']}{!item.undated&&` · ${formatDate(item.item_date,isUr?'ur':'en')}`}{download&&` · ${action}`}</p>
      {item.short_description&&<div className="line-clamp-3 text-sm text-slate"><FieldText en={item.short_description} ur={item.short_description_ur}/></div>}
      {!download&&(item.short_description||item.publication_kind==='short-stories')&&<span className="text-sm font-semibold text-teal underline underline-offset-2">{isUr?'مزید پڑھیں…':'Read more…'}</span>}
     </>}

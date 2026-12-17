@@ -99,7 +99,7 @@ const catalogCardColumns=`
  published_at,is_featured,feature_order,ur_ready,event_zone,cover_id,
  asset_urls,categories,presentation,authors,cover_alt,cover_width,cover_height,
  document_id,document_ur_id,story_pdf_id,story_pdf_ur_id,story_image_id,story_image_ur_id,
- pdf_cover_ur_id,custom_cover_id,body_text,body_text_ur,event_start_date_only,event_end_date_only
+ pdf_cover_ur_id,custom_cover_id,body_text,body_text_ur,event_start_date_only,event_end_date_only,publication_date
 `;
 type CatalogOptions={types?:ContentType[];category?:string;kind?:string;date?:string;page?:number;pageSize?:number;featured?:boolean;upcoming?:boolean;eventPeriod?:EventPeriod};
 async function catalog(opts:CatalogOptions={}){
@@ -117,7 +117,8 @@ async function catalog(opts:CatalogOptions={}){
  }
  if(opts.upcoming)query=query.eq('is_event',true).eq('event_status','scheduled').gt('event_start',new Date().toISOString()).order('event_start');
  else if(opts.featured)query=query.order('is_featured',{ascending:false}).order('feature_rank');
- query=query.order('published_at',{ascending:false}).order('id');
+ // Newest first by publication date; publications still awaiting a date go last.
+ query=query.order('undated',{ascending:true}).order('published_at',{ascending:false}).order('id');
  const{data,error,count}=await query.range((page-1)*pageSize,page*pageSize-1);
  if(error){
   if(error.code!=='PGRST103')throw Error('Published content is temporarily unavailable.');

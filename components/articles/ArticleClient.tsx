@@ -92,10 +92,12 @@ export default function ArticleClient({
             </h1>
 
             <div className="mt-6 flex flex-wrap items-center gap-4 border-y border-line py-3.5">
+              {!item.undated && <>
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
                 {formatDate(item.item_date, isUr ? "ur" : "en")}
               </span>
               <span className="block h-[3px] w-[3px] bg-cyan" />
+              </>}
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-slate">
                 {isUr ? TYPE_LABEL[item.type].ur : TYPE_LABEL[item.type].en}
               </span>
@@ -211,9 +213,9 @@ export default function ArticleClient({
                           >
                             {pick(r.title, r.title_ur)}
                           </span>
-                          <span className="mt-1 block font-mono text-[9.5px] text-muted">
+                          {!r.undated && <span className="mt-1 block font-mono text-[9.5px] text-muted">
                             {formatDate(r.item_date, isUr ? "ur" : "en")}
-                          </span>
+                          </span>}
                         </div>
                       </Link>
                     );
@@ -225,7 +227,7 @@ export default function ArticleClient({
               <h2 className="m-0 mb-3 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-teal">
                 {t.metadata}
               </h2>
-              <MetaRow k={isUr ? "شائع شدہ" : "Published"} v={formatDate(item.item_date, isUr ? "ur" : "en")} />
+              {!item.undated && <MetaRow k={isUr ? "شائع شدہ" : "Published"} v={formatDate(item.item_date, isUr ? "ur" : "en")} />}
               <MetaRow k={isUr ? "قسم" : "Type"} v={isUr ? TYPE_LABEL[item.type].ur : TYPE_LABEL[item.type].en} />
               <MetaRow k={isUr ? "پروگرام" : "Programs"} v={categories.map((c) => pick(c.name, c.name_ur)).join(", ") || "—"} />
               <MetaRow k={isUr ? "زبانیں" : "Languages"} v={item.title_ur ? "EN · UR" : "EN"} />

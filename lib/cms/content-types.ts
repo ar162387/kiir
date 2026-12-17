@@ -6,6 +6,8 @@ export type ContentDraft={
  presentation?:"written"|"pdf";pdf_cover_id?:string|null;cover_alt?:string;cover_width?:number;cover_height?:number;
  program_ids:string[];is_activity:boolean;is_event:boolean;publication_kind:PublicationCategory|null;
  event_start_date_only?:boolean;event_end_date_only?:boolean;
+ /** Date shown on the public site (YYYY-MM-DD); archives list newest first. */
+ publication_date?:string|null;
  event_start:string|null;event_end:string|null;event_zone:string;event_status:string;event_venue:string;event_url:string;registration_url:string;
  authors:string;abstract:string;keywords:string;references:string;issue:string;epigraph:string;
  is_featured:boolean;feature_order:number;cover_id:string|null;gallery:{id:string;caption:string;caption_ur:string;alt:string}[];
@@ -17,7 +19,14 @@ export type ContentRecord={id:string;slug:string;draft:ContentDraft;status:'draf
 export const emptyDocument:EditorNode={type:'doc',content:[{type:'paragraph'}]};
 export function emptyDraft():ContentDraft{return {title:'',slug:'',excerpt:'',title_ur:'',excerpt_ur:'',body:emptyDocument,body_ur:emptyDocument,ur_ready:false,
  program_ids:[],is_activity:false,is_event:false,publication_kind:null,event_start:null,event_end:null,event_zone:'Asia/Karachi',event_status:'scheduled',event_venue:'',event_url:'',registration_url:'',
- authors:'',abstract:'',keywords:'',references:'',issue:'',epigraph:'',is_featured:false,feature_order:0,cover_id:null,gallery:[],document_id:null,document_ur_id:null,seo_title:'',seo_description:''};}
+ authors:'',abstract:'',keywords:'',references:'',issue:'',epigraph:'',is_featured:false,feature_order:0,cover_id:null,gallery:[],document_id:null,document_ur_id:null,seo_title:'',seo_description:'',publication_date:pakistanDate()};}
+/** A day as YYYY-MM-DD in Pakistan time (today by default), the newsroom default publication date. */
+export function pakistanDate(now=new Date()):string{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
+export function validPublicationDate(value:string,now=new Date()):boolean{
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const date=new Date(value+'T00:00:00Z');
+ return !Number.isNaN(date.valueOf())&&date.toISOString().slice(0,10)===value&&date.valueOf()<=now.valueOf()+86400000;
+}
 export function documentText(node:EditorNode):string{return node.text??node.content?.map(documentText).join(' ')??'';}
 export const validUUID=(s:string)=>/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(s);
 export function pdfOnly(d: Pick<ContentDraft,'presentation'|'publication_kind'>) {
@@ -73,6 +82,8 @@ export function validateContent(d:ContentDraft,publish:boolean):string|null {
  for(const link of [d.event_url,d.registration_url])if(link&&(!safeLink(link)||!/^https?:\/\//i.test(link)))return 'Enter a website address for the event link.';
  try{new Intl.DateTimeFormat('en',{timeZone:d.event_zone});}catch{return 'Use a valid IANA event time zone.';}
  if(d.event_start&&Number.isNaN(Date.parse(d.event_start))||d.event_end&&Number.isNaN(Date.parse(d.event_end)))return 'Enter valid event dates.';
+ if(d.publication_date&&!validPublicationDate(d.publication_date))return 'Enter a valid publication date that is not in the future.';
+ if(publish&&d.publication_kind&&!d.publication_date)return 'Add a publication date before publishing.';
  if(d.event_end&&!d.event_start)return 'Add a start date before adding an end date.';
  if(d.event_end&&d.event_start&&Date.parse(d.event_end)<Date.parse(d.event_start))return 'The event must end after it starts.';
  const story=d.publication_kind==='short-stories';
