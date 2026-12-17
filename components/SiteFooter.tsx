@@ -100,6 +100,9 @@ export default function SiteFooter({
             <a href={isUr?"/ur/rss.xml":"/rss.xml"} className="text-[#7E8FA1] hover:text-white">
               RSS
             </a>
+            <a href="https://www.vibecoderzz.com/" className="text-[#7E8FA1] hover:text-white">
+              Website by Vibecoderzz
+            </a>
           </span>
         </div>
       </div>
